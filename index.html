@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RELAY: Towards Agentic Video Corpus Moment Retrieval</title>
+<meta name="description" content="RELAY is a training-free framework for video corpus moment retrieval that shares memory across queries.">
+<meta property="og:title" content="Towards Agentic Video Corpus Moment Retrieval">
+<meta property="og:description" content="RELAY is a training-free framework for video corpus moment retrieval that shares memory across queries.">
+<meta property="og:image" content="https://agenticvcmr.github.io/images/framework.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1f2a3c;
+  --muted: #5d6779;
+  --line: #dde2ea;
+  --search: #3d6db0;
+  --search-tint: #edf2fa;
+  --rank: #3a8656;
+  --rank-tint: #ebf5ee;
+  --locate: #c2543c;
+  --locate-tint: #fbeeea;
+  --memory: #b8871f;
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --serif: "Literata", Georgia, serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.7 var(--serif); }
+main { padding: 0 16px 72px; }
+.text { max-width: 680px; margin: 0 auto; }
+.wide { max-width: 980px; margin: 0 auto; }
+a { color: var(--search); }
+a:focus-visible { outline: 3px solid var(--search); outline-offset: 3px; }
+
+header { text-align: center; padding: 64px 16px 0; }
+.name { font: 600 1.25rem var(--sans); font-variant: small-caps; letter-spacing: .05em; color: var(--muted); margin: 0 0 10px; }
+h1 { font: 700 clamp(2rem, 5vw, 3.2rem)/1.1 var(--sans); letter-spacing: -.02em; max-width: 15em; margin: 0 auto 28px; }
+.authors { font: 1.05rem/1.8 var(--sans); max-width: 40em; margin: 0 auto; }
+.authors span { white-space: nowrap; margin: 0 .5em; }
+.affiliations { font: .95rem var(--sans); color: var(--muted); margin: 6px 0 30px; }
+.affiliations span { margin: 0 .6em; }
+.links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.links a { font: 600 .95rem var(--sans); color: #fff; background: var(--ink); text-decoration: none; padding: 9px 22px; border-radius: 999px; }
+.links a:hover { background: #34435d; }
+
+figure { margin: 44px auto; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption, .note { font-size: .9rem; line-height: 1.6; color: var(--muted); margin: 14px auto 0; max-width: 680px; }
+.teaser { max-width: 540px; }
+
+h2 { font: 700 1.65rem/1.3 var(--sans); margin: 72px 0 18px; }
+p { margin: 0 0 1em; }
+
+.stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 8px; }
+.stage { border-top: 4px solid var(--c); background: var(--t); border-radius: 0 0 6px 6px; padding: 16px 18px 18px; }
+.stage h3 { display: flex; align-items: center; gap: 10px; font: 700 1.1rem var(--sans); color: var(--c); margin: 0 0 8px; }
+.stage h3 span { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--c); color: #fff; font-size: .8rem; }
+.stage p { font-size: .95rem; line-height: 1.6; margin: 0 0 12px; }
+.stage .memory { font: .9rem/1.55 var(--sans); border-left: 3px solid var(--memory); padding-left: 10px; margin: 0; }
+.stage .memory strong { color: #8d6613; }
+.search { --c: var(--search); --t: var(--search-tint); }
+.rank { --c: var(--rank); --t: var(--rank-tint); }
+.locate { --c: var(--locate); --t: var(--locate-tint); }
+
+.table { overflow-x: auto; margin: 28px 0 0; }
+table { border-collapse: collapse; width: 100%; font: .88rem/1.4 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+th, td { padding: 6px 9px; text-align: center; }
+th:first-child, td:first-child { text-align: left; }
+thead { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+thead th { font-weight: 600; }
+thead tr:first-child th[colspan], thead tr:nth-child(2) th[colspan] { border-bottom: 1px solid var(--line); }
+td.group { border-left: 1px solid var(--line); }
+tbody + tbody { border-top: 1px solid var(--ink); }
+tbody:last-child { border-bottom: 2px solid var(--ink); }
+tr.ours td { background: #f3f5f8; }
+tr.margin td { background: var(--search-tint); }
+
+pre { background: #f5f7fa; border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; overflow-x: auto; font: .82rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  header { padding-top: 40px; }
+  .stages { grid-template-columns: 1fr; }
+  h2 { margin-top: 56px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <p class="name">Relay</p>
+  <h1>Towards Agentic Video Corpus Moment Retrieval</h1>
+  <p class="authors">
+    <span>Chenwei Xu<sup>1</sup></span>
+    <span>Shang Wu<sup>1</sup></span>
+    <span>Zhenyu Pan<sup>1</sup></span>
+    <span>Jianshu Zhang<sup>1</sup></span>
+    <span>Pranav Maneriker<sup>2</sup></span>
+    <span>Lie Lu<sup>2</sup></span>
+    <span>Fan Du<sup>2</sup></span>
+    <span>Manling Li<sup>1</sup></span>
+    <span>Han Liu<sup>1</sup></span>
+  </p>
+  <p class="affiliations"><span><sup>1</sup>Northwestern University</span><span><sup>2</sup>Dolby</span></p>
+  <nav class="links">
+    <a href="https://arxiv.org/pdf/2611.29877">Paper</a>
+    <a href="https://arxiv.org/abs/2611.29877">arXiv</a>
+    <a href="https://github.com/AgenticVCMR/RELAY">Code</a>
+  </nav>
+</header>
+
+<main>
+  <figure class="teaser">
+    <img src="images/teaser.png" width="721" height="566" alt="A text query, a video corpus, the video retrieved from the corpus and the moment localized in it.">
+    <figcaption>Given a text query and a corpus of videos, video corpus moment retrieval (VCMR) retrieves the video that contains the moment the query describes and localizes the start and end times of this moment. VCMR joins video retrieval (VR), which finds the video, and single-video moment retrieval (SVMR), which finds the moment in a given video.</figcaption>
+  </figure>
+
+  <section class="text">
+    <h2>Abstract</h2>
+    <p>Video corpus moment retrieval (VCMR) requires finding the video and time interval that match a text query in a corpus of videos. We present RELAY, a training-free framework for VCMR that shares memory across queries. RELAY processes a batch of queries in three stages: search with a query bank, ranking with video notes, and localization with video prompt caching. In the search stage, an embedding model scores each video by its best-matching frame. The query bank penalizes videos that score highly for many other queries in the batch. In the ranking stage, a vision-language model (VLM) writes notes on each candidate video's scenes, people, objects, and actions once. Then, a large language model (LLM) reranks the candidates from these notes. In the localization stage, a VLM predicts the time interval of the moment in the top-ranked video. When multiple queries select the same video, prompt caching lets the VLM reuse its frames.</p>
+    <p>On the three VERIFIED benchmarks, RELAY outperforms the trained baselines in video retrieval R@1 without training. Without any labeled moment, its predicted intervals are shorter than the annotated ones. In VCMR, it achieves similar performance to VideoSearch-R1 on one benchmark and trails it at IoU 0.5 on the other two. Human annotators also mark shorter moments than the original annotations of the benchmarks. A single margin, calibrated on a few labeled queries, widens the predicted interval to the annotation convention of the benchmarks. With it, RELAY outperforms the trained baselines in VCMR at IoU 0.5.</p>
+  </section>
+
+  <section class="wide">
+    <div class="text">
+      <h2>Method</h2>
+      <p>RELAY processes a batch of text queries over a video corpus in three stages. All queries of the batch share one memory per stage. The top row of the figure follows one query through the stages; the bottom row is the memory that the queries share.</p>
+    </div>
+    <figure>
+      <img src="images/framework.png" width="1519" height="685" alt="The three stages of RELAY, search, ranking and localization, above the shared memory of each stage: query bank, video notes and video prompt caching.">
+    </figure>
+    <div class="stages">
+      <div class="stage search">
+        <h3><span>1</span>Search</h3>
+        <p>An embedding model scores each video by its best-matching frame and keeps the top ten as candidates.</p>
+        <p class="memory"><strong>Query bank.</strong> Each score loses a bias that is larger for a video that matches more queries of the batch.</p>
+      </div>
+      <div class="stage rank">
+        <h3><span>2</span>Ranking</h3>
+        <p>A VLM writes notes on the scenes, people, objects and actions of each candidate video. An LLM orders the candidates from their notes, and reciprocal rank fusion merges this order with the embedding-based ranking.</p>
+        <p class="memory"><strong>Video notes.</strong> The notes of a video are written once and reused by every query whose candidates include it.</p>
+      </div>
+      <div class="stage locate">
+        <h3><span>3</span>Localization</h3>
+        <p>A VLM predicts the start and end of the moment in the top-ranked video from its timestamped frames.</p>
+        <p class="memory"><strong>Video prompt caching.</strong> Queries for the same video share a prompt prefix with its frames. Each request adds only the current query.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wide">
+    <div class="text">
+      <h2>Results</h2>
+      <p>Without training, RELAY retrieves the correct video more often than every trained baseline on all three VERIFIED benchmarks. Its predicted intervals are shorter than the annotated ones, and so are the moments that human annotators mark: the benchmarks annotate broader intervals. A single margin of 2&nbsp;s on each side widens the predicted interval to this convention. With it, RELAY achieves the highest VCMR R@1 at IoU 0.5 on all three benchmarks.</p>
+    </div>
+    <div class="table">
+      <table>
+        <thead>
+          <tr><th rowspan="3">Method</th><th rowspan="3">Trained</th><th colspan="4">Charades-FIG</th><th colspan="4">DiDeMo-FIG</th><th colspan="4">ActivityNet-FIG</th></tr>
+          <tr><th colspan="2">VR</th><th colspan="2">VCMR R@1</th><th colspan="2">VR</th><th colspan="2">VCMR R@1</th><th colspan="2">VR</th><th colspan="2">VCMR R@1</th></tr>
+          <tr><th>R@1</th><th>R@10</th><th>0.5</th><th>0.7</th><th>R@1</th><th>R@10</th><th>0.5</th><th>0.7</th><th>R@1</th><th>R@10</th><th>0.5</th><th>0.7</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>HERO</td><td>&#10003;</td><td class="group">1.69</td><td>11.51</td><td>0.11</td><td>0.05</td><td class="group">8.48</td><td>39.52</td><td>0.24</td><td>0.17</td><td class="group">7.95</td><td>36.49</td><td>1.46</td><td>0.75</td></tr>
+          <tr><td>XML</td><td>&#10003;</td><td class="group">2.80</td><td>14.11</td><td>1.05</td><td>0.43</td><td class="group">14.83</td><td>53.95</td><td>3.19</td><td>2.32</td><td class="group">13.46</td><td>49.99</td><td>2.81</td><td>1.63</td></tr>
+          <tr><td>ReLoCLNet</td><td>&#10003;</td><td class="group">2.42</td><td>12.61</td><td>0.78</td><td>0.30</td><td class="group">14.08</td><td>50.88</td><td>3.74</td><td>1.92</td><td class="group">17.49</td><td>56.49</td><td>3.72</td><td>2.23</td></tr>
+          <tr><td>CONQUER</td><td>&#10003;</td><td class="group">2.80</td><td>14.11</td><td>1.21</td><td>0.65</td><td class="group">14.83</td><td>53.95</td><td>5.48</td><td>3.66</td><td class="group">13.46</td><td>49.99</td><td>2.95</td><td>1.63</td></tr>
+          <tr><td>SQuiDNet</td><td>&#10003;</td><td class="group">11.67</td><td>44.01</td><td>2.61</td><td>0.94</td><td class="group">16.94</td><td>59.26</td><td>2.89</td><td>0.52</td><td class="group">32.57</td><td>87.93</td><td>4.66</td><td>2.10</td></tr>
+          <tr><td>VideoSearch-R1</td><td>&#10003;</td><td class="group">24.6</td><td>52.2</td><td>13.4</td><td>8.2</td><td class="group">59.0</td><td>87.8</td><td>30.2</td><td><b>19.7</b></td><td class="group">61.1</td><td><b>88.5</b></td><td>22.3</td><td>12.3</td></tr>
+        </tbody>
+        <tbody>
+          <tr><td>Qwen3-VL-2B</td><td></td><td class="group">21.6</td><td>51.5</td><td>7.2</td><td>2.9</td><td class="group">54.8</td><td>85.6</td><td>10.6</td><td>4.0</td><td class="group">55.1</td><td>86.7</td><td>10.1</td><td>5.8</td></tr>
+          <tr class="ours"><td>RELAY</td><td></td><td class="group"><b>32.77</b></td><td><b>62.42</b></td><td>11.75</td><td>5.38</td><td class="group"><b>64.64</b></td><td><b>89.86</b></td><td>14.88</td><td>5.91</td><td class="group"><b>65.96</b></td><td>87.60</td><td>22.39</td><td>13.31</td></tr>
+          <tr class="margin"><td>RELAY w/ margin</td><td></td><td class="group"><b>32.77</b></td><td><b>62.42</b></td><td><b>21.37</b></td><td><b>14.84</b></td><td class="group"><b>64.64</b></td><td><b>89.86</b></td><td><b>32.44</b></td><td>16.37</td><td class="group"><b>65.96</b></td><td>87.60</td><td><b>24.91</b></td><td><b>13.92</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Test splits, searching the whole test corpus. VR R@1 and R@10: the ground-truth video is among the top 1 and top 10 ranked videos. VCMR R@1 at IoU 0.5 and 0.7: the top-ranked video is the ground-truth video and the predicted interval reaches that temporal IoU with the ground-truth moment. W/ margin: the predicted interval widened by 2&nbsp;s on each side; a margin picked with 20 labeled training queries gives nearly the same results. Baselines as reported by VERIFIED and VideoSearch-R1. Qwen3-VL-2B is the zero-shot baseline of VideoSearch-R1, its VLM without fine-tuning.</p>
+  </section>
+
+  <section class="wide">
+    <div class="text">
+      <h2>Examples</h2>
+      <p>In the success case, the notes name the bathroom, the red hooded sweatshirt and the dark gray pants of the query, and the predicted interval lies within the moment that a human annotator marks. In the failure case, the notes of the annotated video call the machine a washing machine, so RELAY ranks a video with a dryer first.</p>
+    </div>
+    <figure>
+      <img src="images/examples.png" width="1519" height="823" alt="A success and a failure of RELAY on Charades-FIG, with video frames, the notes of each video and the predicted and annotated intervals.">
+      <figcaption>Bars: dataset annotation, human annotation, the predicted interval, and the interval with the 2&nbsp;s margin. Human annotation is from Otani et al. (2020).</figcaption>
+    </figure>
+  </section>
+
+  <section class="text">
+    <h2>BibTeX</h2>
+<pre>@article{xu2026towards,
+  title   = {Towards Agentic Video Corpus Moment Retrieval},
+  author  = {Xu, Chenwei and Wu, Shang and Pan, Zhenyu and Zhang, Jianshu and
+             Maneriker, Pranav and Lu, Lie and Du, Fan and Li, Manling and
+             Liu, Han},
+  journal = {arXiv preprint arXiv:2611.29877},
+  year    = {2026}
+}</pre>
+  </section>
+</main>
+</body>
+</html>
